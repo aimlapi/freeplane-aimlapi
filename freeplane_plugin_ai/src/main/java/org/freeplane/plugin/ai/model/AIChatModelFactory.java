@@ -16,12 +16,14 @@ public class AIChatModelFactory {
     public static final String PROVIDER_NAME_OPENAI = "openai";
     public static final String PROVIDER_NAME_OPENROUTER = "openrouter";
     public static final String PROVIDER_NAME_REQUESTY = "requesty";
+    public static final String PROVIDER_NAME_AIMLAPI = "aimlapi";
     public static final String PROVIDER_NAME_CUSTOM = "custom";
     public static final String PROVIDER_NAME_GEMINI = "gemini";
     public static final String PROVIDER_NAME_OLLAMA = "ollama";
     public static final String DEFAULT_OPENAI_SERVICE_ADDRESS = "https://api.openai.com/v1";
     public static final String DEFAULT_OPENROUTER_SERVICE_ADDRESS = "https://openrouter.ai/api/v1";
     public static final String DEFAULT_REQUESTY_SERVICE_ADDRESS = "https://router.requesty.ai/v1";
+    public static final String DEFAULT_AIMLAPI_SERVICE_ADDRESS = "https://api.aimlapi.com/v1";
     public static final String DEFAULT_GEMINI_SERVICE_ADDRESS =
         "https://generativelanguage.googleapis.com/v1beta";
     static final int CHAT_MODEL_MAX_RETRIES = 2;

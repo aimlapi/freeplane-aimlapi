@@ -61,6 +61,7 @@ public class Activator implements BundleActivator {
     private static final String OPENAI_KEY_PROPERTY = "ai_openai_key";
     private static final String OPENROUTER_KEY_PROPERTY = "ai_openrouter_key";
     private static final String REQUESTY_KEY_PROPERTY = "ai_requesty_key";
+    private static final String AIMLAPI_KEY_PROPERTY = "ai_aimlapi_key";
     private static final String CUSTOM_KEY_PROPERTY = "ai_custom_key";
     private static final String GEMINI_KEY_PROPERTY = "ai_gemini_key";
     private static final String OLLAMA_API_KEY_PROPERTY = "ai_ollama_api_key";
@@ -145,6 +146,7 @@ public class Activator implements BundleActivator {
                     resourceController.persistPropertyInSecretsFile(OPENAI_KEY_PROPERTY);
                     resourceController.persistPropertyInSecretsFile(OPENROUTER_KEY_PROPERTY);
                     resourceController.persistPropertyInSecretsFile(REQUESTY_KEY_PROPERTY);
+                    resourceController.persistPropertyInSecretsFile(AIMLAPI_KEY_PROPERTY);
                     resourceController.persistPropertyInSecretsFile(CUSTOM_KEY_PROPERTY);
                     resourceController.persistPropertyInSecretsFile(GEMINI_KEY_PROPERTY);
                     resourceController.persistPropertyInSecretsFile(OLLAMA_API_KEY_PROPERTY);

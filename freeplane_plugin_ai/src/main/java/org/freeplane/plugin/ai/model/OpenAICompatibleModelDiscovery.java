@@ -17,11 +17,13 @@ public class OpenAICompatibleModelDiscovery {
     private final ObjectMapper objectMapper;
     private final OpenRouterModelMetadataInterpreter openRouterInterpreter;
     private final RequestyModelMetadataInterpreter requestyInterpreter;
+    private final AimlapiModelMetadataInterpreter aimlapiInterpreter;
 
     public OpenAICompatibleModelDiscovery() {
         objectMapper = new ObjectMapper();
         openRouterInterpreter = new OpenRouterModelMetadataInterpreter();
         requestyInterpreter = new RequestyModelMetadataInterpreter();
+        aimlapiInterpreter = new AimlapiModelMetadataInterpreter();
     }
 
     public AIModelDiscoveryResult discover(OpenAICompatibleProviderConfiguration configuration) {
@@ -34,6 +36,10 @@ public class OpenAICompatibleModelDiscovery {
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(10000);
+            if (configuration.getProvider() == OpenAICompatibleProvider.AIMLAPI) {
+                // Do not forward the AI/ML API key to another host on redirect.
+                connection.setInstanceFollowRedirects(false);
+            }
             if (!configuration.getApiKey().isEmpty()) {
                 connection.setRequestProperty("Authorization", "Bearer " + configuration.getApiKey());
             }
@@ -85,6 +91,8 @@ public class OpenAICompatibleModelDiscovery {
                 return openRouterInterpreter.interpret(modelItem);
             case REQUESTY:
                 return requestyInterpreter.interpret(modelItem);
+            case AIMLAPI:
+                return aimlapiInterpreter.interpret(modelItem);
             case CUSTOM:
                 if (modelItem.getSupportedParameters() != null
                     || modelItem.getOutputModalities() != null) {

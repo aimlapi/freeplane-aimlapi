@@ -822,6 +822,7 @@ public class AIChatPanel extends JPanel {
             && (propertyName.startsWith("ai_openai_")
                 || propertyName.startsWith("ai_openrouter_")
                 || propertyName.startsWith("ai_requesty_")
+                || propertyName.startsWith("ai_aimlapi_")
                 || propertyName.startsWith("ai_custom_"));
     }
 
@@ -829,6 +830,7 @@ public class AIChatPanel extends JPanel {
         return "ai_openai_key".equals(propertyName)
             || "ai_openrouter_key".equals(propertyName)
             || "ai_requesty_key".equals(propertyName)
+            || "ai_aimlapi_key".equals(propertyName)
             || "ai_custom_service_address".equals(propertyName)
             || "ai_gemini_key".equals(propertyName)
             || "ai_ollama_service_address".equals(propertyName);

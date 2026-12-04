@@ -161,6 +161,8 @@ public class AIProviderConfiguration {
                 return AIChatModelFactory.DEFAULT_OPENROUTER_SERVICE_ADDRESS;
             case REQUESTY:
                 return AIChatModelFactory.DEFAULT_REQUESTY_SERVICE_ADDRESS;
+            case AIMLAPI:
+                return AIChatModelFactory.DEFAULT_AIMLAPI_SERVICE_ADDRESS;
             case CUSTOM:
             default:
                 return "";

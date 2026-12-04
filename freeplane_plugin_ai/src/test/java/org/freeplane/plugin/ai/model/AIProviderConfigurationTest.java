@@ -19,6 +19,7 @@ public class AIProviderConfigurationTest {
         configureProvider(resources, "openai", "https://openai.example/v1", "openai-key", "openai-model");
         configureProvider(resources, "openrouter", "https://openrouter.example/v1", "router-key", "router/model");
         configureProvider(resources, "requesty", "https://requesty.example/v1", "requesty-key", "requesty/model");
+        configureProvider(resources, "aimlapi", "https://aimlapi.example/v1", "aimlapi-key", "aimlapi/model");
         configureProvider(resources, "custom", "https://custom.example/v1", "custom-key", "custom-model");
         when(resources.getProperty("ai_custom_models_address"))
             .thenReturn("https://catalog.custom.example/models");
@@ -28,18 +29,19 @@ public class AIProviderConfigurationTest {
             configuration.getOpenAICompatibleConfigurations();
 
         assertThat(providers).extracting(provider -> provider.getProvider().getProviderName())
-            .containsExactly("openai", "openrouter", "requesty", "custom");
+            .containsExactly("openai", "openrouter", "requesty", "aimlapi", "custom");
         assertThat(providers).extracting(OpenAICompatibleProviderConfiguration::getApiKey)
-            .containsExactly("openai-key", "router-key", "requesty-key", "custom-key");
+            .containsExactly("openai-key", "router-key", "requesty-key", "aimlapi-key", "custom-key");
         assertThat(providers).extracting(OpenAICompatibleProviderConfiguration::getModelsAddress)
             .containsExactly(
                 "https://openai.example/v1/models",
                 "https://openrouter.example/v1/models",
                 "https://requesty.example/v1/models",
+                "https://aimlapi.example/v1/models",
                 "https://catalog.custom.example/models");
         assertThat(providers).extracting(provider ->
             provider.getModelListConfiguration().getLiteralModelNames().get(0))
-            .containsExactly("openai-model", "router/model", "requesty/model", "custom-model");
+            .containsExactly("openai-model", "router/model", "requesty/model", "aimlapi/model", "custom-model");
         assertThat(providers).allMatch(OpenAICompatibleProviderConfiguration::isConfigured);
     }
 
@@ -49,6 +51,7 @@ public class AIProviderConfigurationTest {
         when(resources.getProperty("ai_openai_key")).thenReturn(" ");
         when(resources.getProperty("ai_openrouter_key")).thenReturn("router-key");
         when(resources.getProperty("ai_requesty_key")).thenReturn(null);
+        when(resources.getProperty("ai_aimlapi_key")).thenReturn("");
         when(resources.getProperty("ai_custom_service_address")).thenReturn("https://custom.example/v1");
         when(resources.getProperty("ai_custom_key")).thenReturn("");
         when(resources.getProperty("ai_gemini_key")).thenReturn("gemini-key");
@@ -61,10 +64,31 @@ public class AIProviderConfigurationTest {
         assertThat(providers.get(0).isConfigured()).isFalse();
         assertThat(providers.get(1).isConfigured()).isTrue();
         assertThat(providers.get(2).isConfigured()).isFalse();
-        assertThat(providers.get(3).isConfigured()).isTrue();
+        assertThat(providers.get(3).isConfigured()).isFalse();
+        assertThat(providers.get(4).isConfigured()).isTrue();
         assertThat(configuration.isGeminiConfigured()).isTrue();
         assertThat(configuration.isOllamaConfigured()).isTrue();
         assertThat(configuration.hasConfiguredProvider()).isTrue();
+    }
+
+    @Test
+    public void aimlapiUsesDefaultAddressAndOnlyItsOwnKey() {
+        ResourceController resources = mock(ResourceController.class);
+        when(resources.getProperty("ai_aimlapi_key")).thenReturn(" aimlapi-key ");
+        AIProviderConfiguration configuration = configurationWith(resources);
+
+        OpenAICompatibleProviderConfiguration aimlapi =
+            configuration.getOpenAICompatibleConfiguration("aimlapi");
+
+        assertThat(aimlapi.getProvider()).isEqualTo(OpenAICompatibleProvider.AIMLAPI);
+        assertThat(aimlapi.getServiceAddress()).isEqualTo("https://api.aimlapi.com/v1");
+        assertThat(aimlapi.getModelsAddress()).isEqualTo("https://api.aimlapi.com/v1/models");
+        assertThat(aimlapi.getApiKey()).isEqualTo("aimlapi-key");
+        assertThat(aimlapi.isConfigured()).isTrue();
+        assertThat(configuration.getOpenAICompatibleConfigurations())
+            .filteredOn(provider -> provider.getProvider() != OpenAICompatibleProvider.AIMLAPI)
+            .allMatch(provider -> !provider.isConfigured() && provider.getApiKey().isEmpty());
+        assertThat(configuration.getSelectedModelValue()).isNullOrEmpty();
     }
 
     @Test

@@ -6,6 +6,7 @@ public enum OpenAICompatibleProvider {
     OPENAI("openai", "OpenAI"),
     OPENROUTER("openrouter", "OpenRouter"),
     REQUESTY("requesty", "Requesty"),
+    AIMLAPI("aimlapi", "AI/ML API"),
     CUSTOM("custom", "Custom");
 
     private final String providerName;

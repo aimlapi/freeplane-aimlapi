@@ -19,6 +19,8 @@ public class OpenAIModelItem {
     private Boolean supportsToolCalling;
     @JsonProperty("pricing")
     private Pricing pricing;
+    @JsonProperty("type")
+    private String type;
 
     public String getId() {
         return id;
@@ -38,6 +40,10 @@ public class OpenAIModelItem {
 
     public Boolean getSupportsToolCalling() {
         return supportsToolCalling;
+    }
+
+    public String getType() {
+        return type;
     }
 
     public boolean isFreeModel() {

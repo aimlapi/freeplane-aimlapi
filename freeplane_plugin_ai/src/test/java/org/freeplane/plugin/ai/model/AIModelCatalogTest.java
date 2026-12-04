@@ -162,6 +162,32 @@ public class AIModelCatalogTest {
     }
 
     @Test
+    public void automaticAimlapiKeepsChatCompletionsModelsAndUsesOpenRouterToolMetadata() throws Exception {
+        OpenAICompatibleProviderConfiguration aimlapi =
+            automatic(OpenAICompatibleProvider.AIMLAPI, "https://aimlapi.example", "aimlapi-key");
+        OpenAICompatibleModelDiscovery parser = new OpenAICompatibleModelDiscovery();
+        List<DiscoveredAIModel> aimlapiModels = parser.parseResponse(new StringReader(
+            "{\"object\":\"list\",\"data\":["
+                + "{\"id\":\"openai/gpt-4o-mini\",\"type\":\"openai/chat-completions\"},"
+                + "{\"id\":\"openai/gpt-4o-mini\",\"type\":\"openai/responses/submit\"},"
+                + "{\"id\":\"vendor/no-tools\",\"type\":\"openai/chat-completions\"},"
+                + "{\"id\":\"vendor/image\",\"type\":\"openai/image-generations\"}]}"),
+            OpenAICompatibleProvider.AIMLAPI);
+        OpenAICompatibleModelDiscovery discovery = mock(OpenAICompatibleModelDiscovery.class);
+        when(discovery.discover(aimlapi)).thenReturn(AIModelDiscoveryResult.success(aimlapiModels));
+        OpenRouterModelMetadataCatalog metadata = metadata();
+        when(metadata.find("openai/gpt-4o-mini")).thenReturn(toolCapableMetadata("openai/gpt-4o-mini"));
+
+        List<AIModelDescriptor> models = catalog(
+            configuration(Collections.singletonList(aimlapi)), discovery, metadata, state())
+            .getAvailableModels(true);
+
+        assertThat(models).extracting(AIModelDescriptor::getDisplayName)
+            .containsExactly("AI/ML API: openai/gpt-4o-mini");
+        verify(metadata, never()).find("vendor/image");
+    }
+
+    @Test
     public void providerFailureRemovesOnlyThatProvider() {
         OpenAICompatibleProviderConfiguration openAI =
             automatic(OpenAICompatibleProvider.OPENAI, "https://openai.example", "openai-key");
